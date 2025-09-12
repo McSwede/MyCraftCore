@@ -1,11 +1,11 @@
-package me.mcswede.mycraftcore.modules;
+package me.mcswede.mcc.modules;
 
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collections;
 import java.util.List;
 
-import me.mcswede.mycraftcore.MyCraftCore;
+import me.mcswede.mcc.MyCraftCore;
 import org.bukkit.Particle;
 import org.bukkit.Sound;
 import org.bukkit.SoundCategory;

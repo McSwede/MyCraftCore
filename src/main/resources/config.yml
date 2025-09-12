@@ -50,7 +50,7 @@ leafdecay:
   # Play sound on leaf break
   sound: true
 
-# Increase the max level limit of anvils !THIS MODULE REQUIRES PROTOCOLLIB!
+# Increase the max level limit of anvils !THIS MODULE REQUIRES PACKETEVENTS!
 anvillimit:
   # Enable this module
   enabled: true

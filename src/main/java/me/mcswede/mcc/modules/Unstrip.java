@@ -1,4 +1,4 @@
-package me.mcswede.mycraftcore.modules;
+package me.mcswede.mcc.modules;
 
 import org.bukkit.*;
 import org.bukkit.block.Block;

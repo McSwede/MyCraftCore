@@ -1,30 +1,24 @@
 plugins {
-    id 'com.github.johnrengelman.shadow' version '8.1.1'
+    id 'io.papermc.paperweight.userdev' version '1.7.3'
+    id 'com.gradleup.shadow' version '8.3.5'
     id 'java'
 }
 
 group = 'me.mcswede'
-version = '1.4'
+version = '1.5'
 
 repositories {
     mavenCentral()
-    maven {
-        name = "spigotmc-repo"
-        url = "https://hub.spigotmc.org/nexus/content/repositories/snapshots/"
-    }
-    maven {
-        name = "sonatype"
-        url = "https://oss.sonatype.org/content/groups/public/"
-    }
-    maven {
-        name = "dmulloy2-repo"
-        url = "https://repo.dmulloy2.net/repository/public/"
-    }
+    maven { url = 'https://repo.papermc.io/repository/maven-public/' }
+    maven { url = 'https://repo.codemc.io/repository/maven-releases/' }
+    maven { url = 'https://repo.codemc.io/repository/maven-snapshots/' }
+    maven { name = "sonatype"; url = "https://oss.sonatype.org/content/groups/public/" }
 }
 
 dependencies {
-    compileOnly "org.spigotmc:spigot-api:1.21.1-R0.1-SNAPSHOT"
-    compileOnly "com.comphenix.protocol:ProtocolLib:5.3.0-SNAPSHOT"
+    paperweightDevelopmentBundle("io.papermc.paper:dev-bundle:1.21-R0.1-SNAPSHOT")
+
+    implementation "com.github.retrooper:packetevents-spigot:2.9.5"
     implementation 'com.tchristofferson:ConfigUpdater:2.1-SNAPSHOT'
     implementation 'org.jetbrains:annotations:24.1.0'
     implementation "net.kyori:adventure-text-minimessage:4.17.0"
@@ -35,7 +29,7 @@ jar {
     archiveVersion = ''
 }
 
-def targetJavaVersion = 17
+def targetJavaVersion = 21
 java {
     def javaVersion = JavaVersion.toVersion(targetJavaVersion)
     sourceCompatibility = javaVersion
@@ -46,9 +40,7 @@ java {
 }
 
 tasks.withType(JavaCompile).configureEach {
-    if (targetJavaVersion >= 10 || JavaVersion.current().isJava10Compatible()) {
-        options.release = targetJavaVersion
-    }
+    options.release = targetJavaVersion
 }
 
 processResources {
@@ -62,4 +54,11 @@ processResources {
 
 shadowJar {
     archiveFileName = 'MCC.jar'
+    minimize()
+    relocate 'com.github.retrooper.packetevents', 'me.mcswede.mcc.libs.packetevents.api'
+    relocate 'io.github.retrooper.packetevents', 'me.mcswede.mcc.libs.packetevents.impl'
+    relocate 'com.tchristofferson.configupdater', 'me.mcswede.mcc.libs.configupdater'
+    relocate 'net.kyori.adventure.text.minimessage', 'me.mcswede.mcc.libs.minimessage'
 }
+
+tasks.assemble { dependsOn tasks.reobfJar }

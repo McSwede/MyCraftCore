@@ -1,4 +1,4 @@
-package me.mcswede.mycraftcore.modules;
+package me.mcswede.mcc.modules;
 
 import com.google.common.collect.ImmutableList;
 import com.google.common.collect.Maps;
@@ -22,10 +22,10 @@ public class PetOwner implements Listener {
         patSound.put(EntityType.WOLF, ImmutableList.of(Sound.ENTITY_WOLF_SHAKE, Sound.ENTITY_WOLF_PANT));
         patSound.put(EntityType.PARROT, ImmutableList.of(Sound.ENTITY_PARROT_AMBIENT, Sound.ENTITY_PARROT_FLY));
     }
+    private static final MiniMessage MM = MiniMessage.miniMessage();
 
     @EventHandler
     public void onPlayerInteractEntity(PlayerInteractEntityEvent event) {
-        MiniMessage miniMessage = MiniMessage.miniMessage(); // Create the MiniMessage instance
         Player player = event.getPlayer();
         if (!player.hasPermission("mycraftcore.petowner")) {
             return;
@@ -36,7 +36,7 @@ public class PetOwner implements Listener {
                 return;
             }
             if(player.getInventory().getItemInMainHand().getType() == Material.AIR && player.getInventory().getItemInOffHand().getType() == Material.AIR) {
-                player.sendMessage(String.valueOf(miniMessage.deserialize("<yellow>You petted " + Objects.requireNonNull(owner).getName() + "'s " + getFriendlyPetName(tameable))));
+                player.sendMessage(MM.deserialize("<yellow>You petted " + Objects.requireNonNull(owner).getName() + "'s " + getFriendlyPetName(tameable)));
                 final Random r = new Random();
                 final List<Sound> sounds = getPatSounds(tameable);
                 World world = player.getWorld();

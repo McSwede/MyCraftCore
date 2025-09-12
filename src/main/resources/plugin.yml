@@ -1,9 +1,11 @@
 name: MyCraftCore
 version: '${version}'
-main: me.mcswede.mycraftcore.MyCraftCore
-api-version: '1.20'
+main: me.mcswede.mcc.MyCraftCore
+api-version: '1.21'
 authors: [ McSwede ]
 description: A plugin that adds some qol improvements
+depend:
+  - packetevents
 commands:
   highway:
     description: Get directions to the nearest highway in the Nether.
