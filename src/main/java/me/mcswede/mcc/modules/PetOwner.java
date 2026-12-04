@@ -11,6 +11,7 @@ import org.bukkit.entity.Tameable;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.Listener;
 import org.bukkit.event.player.PlayerInteractEntityEvent;
+import org.bukkit.inventory.EquipmentSlot;
 
 import java.util.*;
 
@@ -26,17 +27,25 @@ public class PetOwner implements Listener {
 
     @EventHandler
     public void onPlayerInteractEntity(PlayerInteractEntityEvent event) {
+        if (event.getHand() != EquipmentSlot.HAND) {
+            return;
+        }
+
         Player player = event.getPlayer();
         if (!player.hasPermission("mycraftcore.petowner")) {
             return;
         }
         if(event.getRightClicked() instanceof Tameable tameable && tameable.isTamed() && isPattable(tameable)) {
-            OfflinePlayer owner = (OfflinePlayer) tameable.getOwner();
-            if (owner == player) {
+            if (!(tameable.getOwner() instanceof OfflinePlayer owner)
+                    || owner.getUniqueId().equals(player.getUniqueId())) {
                 return;
             }
             if(player.getInventory().getItemInMainHand().getType() == Material.AIR && player.getInventory().getItemInOffHand().getType() == Material.AIR) {
-                player.sendMessage(MM.deserialize("<yellow>You petted " + Objects.requireNonNull(owner).getName() + "'s " + getFriendlyPetName(tameable)));
+                String ownerName = owner.getName();
+                if (ownerName == null) {
+                    return;
+                }
+                player.sendMessage(MM.deserialize("<yellow>You petted " + ownerName + "'s " + getFriendlyPetName(tameable)));
                 final Random r = new Random();
                 final List<Sound> sounds = getPatSounds(tameable);
                 World world = player.getWorld();

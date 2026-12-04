@@ -1,11 +1,11 @@
 plugins {
-    id 'io.papermc.paperweight.userdev' version '1.7.3'
-    id 'com.gradleup.shadow' version '8.3.5'
+    id 'io.papermc.paperweight.userdev' version '2.0.0-beta.24'
+    id 'com.gradleup.shadow' version '9.6.1'
     id 'java'
 }
 
 group = 'me.mcswede'
-version = '1.5'
+version = '1.6'
 
 repositories {
     mavenCentral()
@@ -16,10 +16,10 @@ repositories {
 }
 
 dependencies {
-    paperweightDevelopmentBundle("io.papermc.paper:dev-bundle:1.21-R0.1-SNAPSHOT")
+    paperweight.paperDevBundle("26.3.build.+")
 
-    implementation "com.github.retrooper:packetevents-spigot:2.9.5"
-    implementation 'com.tchristofferson:ConfigUpdater:2.1-SNAPSHOT'
+    compileOnly "com.github.retrooper:packetevents-spigot:2.14.0"
+    implementation 'com.tchristofferson:ConfigUpdater:2.2'
     implementation 'org.jetbrains:annotations:24.1.0'
     implementation "net.kyori:adventure-text-minimessage:4.17.0"
 }
@@ -29,7 +29,7 @@ jar {
     archiveVersion = ''
 }
 
-def targetJavaVersion = 21
+def targetJavaVersion = 25
 java {
     def javaVersion = JavaVersion.toVersion(targetJavaVersion)
     sourceCompatibility = javaVersion
@@ -55,10 +55,6 @@ processResources {
 shadowJar {
     archiveFileName = 'MCC.jar'
     minimize()
-    relocate 'com.github.retrooper.packetevents', 'me.mcswede.mcc.libs.packetevents.api'
-    relocate 'io.github.retrooper.packetevents', 'me.mcswede.mcc.libs.packetevents.impl'
     relocate 'com.tchristofferson.configupdater', 'me.mcswede.mcc.libs.configupdater'
     relocate 'net.kyori.adventure.text.minimessage', 'me.mcswede.mcc.libs.minimessage'
 }
-
-tasks.assemble { dependsOn tasks.reobfJar }

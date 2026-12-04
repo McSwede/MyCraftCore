@@ -23,41 +23,45 @@ public class AnvilLimit implements Listener{
         this.plugin = plugin;
     }
 
-    @EventHandler(priority = EventPriority.MONITOR)
+    @EventHandler(ignoreCancelled = true, priority = EventPriority.MONITOR)
     private void onInventoryOpen(@NotNull InventoryOpenEvent event) {
-        if (!(event.getInventory() instanceof AnvilView)) {
+        if (!(event.getView() instanceof AnvilView anvil)) {
             return;
         }
 
-        ((AnvilView) event.getInventory()).setMaximumRepairCost(constrainAnvilMax(plugin.getConfig().getInt("anvillimit.limit", 32767)));
+        anvil.setMaximumRepairCost(constrainAnvilMax(plugin.getConfig().getInt("anvillimit.limit", 32767)));
 
-        if (event.getPlayer() instanceof Player
-                && event.getPlayer().getGameMode() != GameMode.CREATIVE) {
-            setInstantBuild((Player) event.getPlayer(), true);
+        if (event.getPlayer() instanceof Player player
+                && player.getGameMode() != GameMode.CREATIVE) {
+            setInstantBuild(player, true);
         }
     }
 
     @EventHandler(priority = EventPriority.MONITOR)
     private void onInventoryClose(@NotNull InventoryCloseEvent event) {
-        if (event.getInventory() instanceof AnvilView
-                && event.getPlayer() instanceof Player
-                && event.getPlayer().getGameMode() != GameMode.CREATIVE) {
-            setInstantBuild((Player) event.getPlayer(), false);
+        if (event.getView() instanceof AnvilView
+                && event.getPlayer() instanceof Player player
+                && player.getGameMode() != GameMode.CREATIVE) {
+            setInstantBuild(player, false);
         }
     }
 
     @EventHandler(priority = EventPriority.MONITOR)
     private void onPrepareAnvil(@NotNull PrepareAnvilEvent event) {
-        if (!(event.getView().getPlayer() instanceof Player)
-                || event.getView().getPlayer().getGameMode() == GameMode.CREATIVE) {
+        if (!(event.getView().getPlayer() instanceof Player player)
+                || player.getGameMode() == GameMode.CREATIVE) {
             return;
         }
 
+        AnvilView anvil = event.getView();
         plugin.getServer().getScheduler().runTask(plugin, () -> {
-            AnvilView anvil = event.getView();
+            if (!(player.getOpenInventory() instanceof AnvilView current)
+                    || current.getTopInventory() != anvil.getTopInventory()) {
+                return;
+            }
             ItemStack input2 = anvil.getItem(1);
             setInstantBuild(
-                    (Player) event.getView().getPlayer(),
+                    player,
                     // Prevent "Too Expensive!" with no secondary input.
                     input2 == null || input2.getType() == Material.AIR
                             // Display "Too Expensive!" if cost meets or exceeds maximum.
@@ -67,7 +71,7 @@ public class AnvilLimit implements Listener{
 
     public void setInstantBuild(@NotNull Player player, boolean instantBuild) {
         WrapperPlayServerPlayerAbilities pkt = new WrapperPlayServerPlayerAbilities(
-                player.isInvulnerable(),
+                player.isMarkedInvulnerable(),
                 player.isFlying(),
                 player.getAllowFlight(),
                 instantBuild,

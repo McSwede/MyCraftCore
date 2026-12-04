@@ -1,10 +1,10 @@
 name: MyCraftCore
 version: '${version}'
 main: me.mcswede.mcc.MyCraftCore
-api-version: '1.21'
+api-version: '26.3'
 authors: [ McSwede ]
 description: A plugin that adds some qol improvements
-depend:
+softdepend:
   - packetevents
 commands:
   highway:

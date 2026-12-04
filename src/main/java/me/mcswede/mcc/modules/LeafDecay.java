@@ -78,7 +78,6 @@ public class LeafDecay implements Listener {
                 if (scheduledBlocks.isEmpty()) {
                     plugin.getServer().getScheduler().runTaskLater(plugin, this::decayOne, delay);
                 }
-                scheduledBlocks.add(block);
             } else {
                 plugin.getServer().getScheduler().runTaskLater(plugin, () -> decay(block), delay);
             }
